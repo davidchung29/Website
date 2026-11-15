@@ -40,18 +40,6 @@ export const workExperience = [
     ]
   },
   {
-    org: "ValueMate (YC X25)",
-    logo: "/assets/logos/valuemate.svg",
-    logoClass: "valuemate-logo",
-    role: "AI Engineer Intern",
-    desc: "Developed AI agents and infrastructure for real-estate appraisors",
-    date: "Fall 2025",
-    companyUrl: "https://valuemate.ai/",
-    expandableLinks: [
-      { text: "View ValueMate", url: "https://valuemate.ai/" }
-    ]
-  },
-  {
     org: "Amazon",
     logo: "/assets/logos/amazon.svg",
     logoClass: "",

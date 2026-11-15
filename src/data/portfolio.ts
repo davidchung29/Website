@@ -70,21 +70,6 @@ export const experience: Experience[] = [
     ]
   },
   {
-    org: "ValueMate (YC X25)",
-    orgLink: "https://valuemate.ai/",
-    role: "AI Software Engineer Intern",
-    location: "Pittsburgh, PA",
-    startDate: "Sep 2025",
-    endDate: "Nov 2025",
-    period: "Sep 2025 -- Nov 2025",
-    desc: "Developed AI agents and infrastructure for real-estate appraisors.",
-    details: [
-      "Developed iOS app reducing appraisal turnarounds by 80%, enabling appraisers to complete 5X more appraisals",
-      "Shipped core iOS floor plan editor with Swift, built smart PDF editor with AI and BAML integrations",
-      "Served 4 leading firms as 5-person team, raised $2M seed round"
-    ]
-  },
-  {
     org: "CMU G-CLef Lab",
     orgLink: "https://gclef-cmu.org/",
     role: "Research Intern",

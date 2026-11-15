@@ -347,7 +347,6 @@ body {
 /* Full-bleed square artwork: the image's own color IS the tile background, so
    drop the inset and let it fill the box edge to edge. (Glyph logos like Figma
    and Amazon keep the inset — they're marks on a transparent ground.) */
-.valuemate-logo,
 .upmc-logo,
 .ucr-logo {
   padding: 0;
@@ -364,7 +363,6 @@ body {
 }
 
 /* Keep full-bleed tiles flush on hover too */
-.experience-item:hover .valuemate-logo,
 .experience-item:hover .upmc-logo,
 .experience-item:hover .ucr-logo {
   background: transparent;
