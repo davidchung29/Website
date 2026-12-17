@@ -22,15 +22,18 @@ export const workExperience = [
           // muted=1 is required — browsers block autoplay with sound.
           src: "https://www.youtube.com/embed/2ZCc4k_IV5w?start=983&autoplay=1&mute=1&rel=0"
         },
-        heading: "Project 1",
+        heading: "Code Layers (Product)",
         description: "Worked on the Editor screen for Figma Make, including device frame support, information bar, and on canvas interactions. Ramped to 100% in prod, shipped in 3 weeks."
       },
       {
+        // bg matches the X dark-theme card (#15202B) so the cropped-border
+        // card blends into the slide behind it
         media: {
           type: "tweet",
-          src: "https://x.com/figma/status/2082913429765968109"
+          src: "https://x.com/figma/status/2082913429765968109",
+          bg: "#15202B"
         },
-        heading: "Project 2",
+        heading: "Make Direct Manipulation (ML)",
         description: "Built an ML repository classifier for web apps, allowing for faster agent turns for Direct Manipulation edits in Figma Make, dropped -11% p50 and -57% p95. Ramped to 100%, 8 weeks from design to shipping."
       }
     ],
@@ -61,7 +64,7 @@ export const workExperience = [
           bg: "#3D6BFF"
         },
         heading: "Matrix",
-        description: "Added an OpenSearch data warehouse to the Digital Payments team — all payment logs are now stored there. Ramped to 100% in prod across 3 regions and cut query times by 14x."
+        description: "Built an OpenSearch data warehouse and zero-ETL ingestion pipelines for the Digital Payments team. All payment logs are now stored there. Ramped to 100% in prod across 3 regions and cut query times by 14x."
       }
     ],
     expandableLinks: [
@@ -77,7 +80,7 @@ export const educationExperience = [
     logoClass: "cmu-logo",
     role: "B.S. in Computer Science and Information Systems",
     desc: "B.S. in Computer Science and Information Systems",
-    date: "2024-2028",
+    date: "Fall 2024 - Present",
     companyUrl: "https://www.cmu.edu/",
     expandableLinks: []
   }

@@ -264,6 +264,8 @@
 
   function buildMedia(media, label) {
     const slide = el('div', 'bento-slide');
+    // Any view can name its own ground, matching its content's background
+    if (media && media.bg) slide.style.background = media.bg;
     if (media && media.type === 'youtube') {
       slide.appendChild(buildYouTube(media.src, label));
     } else if (media && media.type === 'tweet') {
@@ -274,11 +276,9 @@
       slide.appendChild(buildLinkedIn(media, label));
     } else if (media && media.type === 'frame') {
       slide.classList.add('bento-slide--post');
-      if (media.bg) slide.style.background = media.bg;
       slide.appendChild(buildTile(media, label));
     } else if (media && media.type === 'image') {
       slide.classList.add('bento-slide--image');
-      if (media.bg) slide.style.background = media.bg;
       slide.appendChild(buildImage(media, label));
     } else if (media && media.type === 'paper') {
       slide.classList.add('bento-slide--paper');
@@ -308,6 +308,10 @@
     return project;
   }
 
+  // Per-view tile grounds, aligned with the views; '' falls back to the
+  // stylesheet's ground for that modal.
+  let panelBgs = [];
+
   function show(next) {
     if (next < 0 || next >= count || next === index) return;
     index = next;
@@ -320,6 +324,11 @@
     // wide — so one frame is 100/count of it, not a flat 100%.
     const shift = count ? (-index * 100) / count : 0;
     mediaEl.style.transform = 'translate3d(' + shift + '%, 0, 0)';
+
+    // The whole tile — inset ring and control band too — takes the active
+    // view's ground, cross-fading in step with the slide
+    const mediaPanel = mediaEl.closest('.bento-panel--media');
+    if (mediaPanel) mediaPanel.style.background = panelBgs[index] || '';
 
     mediaEl.querySelectorAll('.bento-slide').forEach(function(slide, i) {
       slide.classList.toggle('is-active', i === index);
@@ -355,7 +364,7 @@
     titleEl.textContent = item.dataset.modalOrg || '';
     const role = item.dataset.modalRole || '';
     const date = item.dataset.modalDate || '';
-    subtitleEl.textContent = [role, date].filter(Boolean).join(' · ');
+    subtitleEl.textContent = [role, date].filter(Boolean).join(', ');
 
     // Author byline: linked where a profile exists, bold and unlinked where not
     authorsEl.innerHTML = '';
@@ -413,13 +422,11 @@
     index = 0;
 
     // A view can name its own ground (media.bg, matching its content's
-    // background); the whole tile takes it so the inset ring matches too.
-    // Cleared otherwise, so the stylesheet's ground applies.
-    const mediaPanel = mediaEl.closest('.bento-panel--media');
-    if (mediaPanel) {
-      const bg = count && views[0].media && views[0].media.bg;
-      mediaPanel.style.background = bg || '';
-    }
+    // background); the whole tile takes it — inset ring and control band
+    // included — and render() keeps it tracking the active slide.
+    panelBgs = views.map(function(view) {
+      return (view.media && view.media.bg) || '';
+    });
 
     // The track is as wide as the view count so each slide occupies one frame
     mediaEl.style.width = (count * 100) + '%';

@@ -978,6 +978,11 @@ body {
   overflow: hidden;
 }
 
+/* The display rule above would override the hidden attribute's UA style */
+.fab[hidden] {
+  display: none;
+}
+
 .fab:hover {
   background: var(--fab-hover);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
@@ -1486,6 +1491,9 @@ body {
   flex-direction: column;
   /* Even inset all round; the control bar supplies the bottom band itself */
   padding: 12px 12px 0;
+  /* Per-view grounds (set inline from media.bg) cross-fade in step with the
+     sliding track */
+  transition: background 0.6s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* With nothing to page, the bar is removed and the inset closes up evenly */
@@ -1720,6 +1728,13 @@ body {
 
 .bento-tweet .twitter-tweet {
   margin: 0 auto !important;
+}
+
+/* X paints a 1px grey border inside its own frame, out of CSS reach; clipping
+   just inside it lets the black card blend into the black tile. The rounding
+   matches the card's own 12px corners so the border's arcs go with it. */
+.bento-tweet iframe {
+  clip-path: inset(2px round 12px);
 }
 
 /* A fixed-size embed (LinkedIn) centred and scaled to fit the frame whole.
