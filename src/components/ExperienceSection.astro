@@ -24,7 +24,7 @@ const { title, id, entries } = Astro.props;
         <div
           class="experience-item modal-item"
           data-modal-org={exp.org}
-          data-modal-role={exp.role}
+          data-modal-role={('modalRole' in exp && exp.modalRole) || exp.role}
           data-modal-date={exp.date}
           data-modal-links={JSON.stringify(exp.expandableLinks ?? [])}
           data-modal-views={JSON.stringify(('modalViews' in exp && exp.modalViews) || [])}

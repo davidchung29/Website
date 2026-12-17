@@ -1644,17 +1644,20 @@ body {
   padding: 10px 14px;
 }
 
-/* Scroll progress indicator: a small dot riding the right edge */
+/* Scroll progress indicator: a small dot riding the right edge. It follows
+   and stretches through a short transform transition, so fast scrolls pull
+   it long and it eases back round as they settle. */
 .bento-scroll-dot {
   position: absolute;
   top: 0;
-  right: 7px;
-  width: 7px;
-  height: 7px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: rgba(60, 60, 67, 0.4);
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.18s ease-out;
   pointer-events: none;
 }
 
@@ -1707,6 +1710,24 @@ body {
   display: block;
   transform: scale(0.47);
   transform-origin: 0 0;
+}
+
+/* Scrollable page embed: the full site renders in a tall non-scrolling frame
+   and this wrapper does the scrolling, with the shared dot as its indicator */
+.bento-doc-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.bento-doc-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.bento-doc-canvas {
+  position: relative;
+  overflow: hidden;
 }
 
 /* Shown only where the browser cannot render a PDF inline */
@@ -1934,19 +1955,24 @@ body {
   margin: 0;
   /* Descriptions may carry explicit line breaks (e.g. one class per line) */
   white-space: pre-line;
+  /* Equal-width digits so stacked course numbers keep the names aligned */
+  font-variant-numeric: tabular-nums;
   /* The project column already caps the measure; a second cap here would just
      narrow the text inside its own block and break the shared left edge. */
 }
 
-.bento-project-desc a {
+.bento-project-desc a,
+.bento-subtitle a {
   color: inherit;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 2px;
   transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.bento-project-desc a:hover {
+.bento-project-desc a:hover,
+.bento-subtitle a:hover {
   color: var(--accent);
+  text-decoration: underline;
 }
 
 /* Hold the same measure as the header so both read off one left edge. The 46ch
@@ -2009,6 +2035,8 @@ body {
   font-size: 15px;
   color: var(--text-secondary);
   margin: 6px 0 0;
+  /* Role and date sit on their own lines */
+  white-space: pre-line;
 }
 
 /* Author byline above the links */

@@ -77,6 +77,9 @@ export const educationExperience = [
     logo: "/assets/logos/cmu.svg",
     logoClass: "cmu-logo",
     role: "B.S. in Computer Science and Information Systems",
+    // Modal subtitle variant: the programs link out; rows keep plain text
+    modalRole:
+      "B.S. in [Computer Science](https://csd.cmu.edu/academics/bachelors/overview) and [Information Systems](https://www.cmu.edu/information-systems/)",
     desc: "B.S. in Computer Science and Information Systems",
     date: "Fall 2024 - Present",
     companyUrl: "https://www.cmu.edu/",
@@ -95,6 +98,7 @@ export const educationExperience = [
               "15251 Theoretical CS\n" +
               "15150 Functional Programming\n" +
               "15122 Imperative Programming\n" +
+              "10301 Machine Learning\n" +
               "21127 Discrete Math\n" +
               "36218 Probability for CS\n" +
               "-\n" +
@@ -126,7 +130,9 @@ export const researchExperience = [
       {
         // bg matches the site's own body background (#fafcfc) so the frame,
         // its inset ring, and the page read as one seamless surface
-        media: { type: "page", src: "https://yewon-kim.com/decomposer/", bg: "#fafcfc" },
+        // pageHeight: the site's full height at the 1100px embed viewport
+        // (measured headless), so the whole page scrolls inside our wrapper
+        media: { type: "page", src: "https://yewon-kim.com/decomposer/", bg: "#fafcfc", pageHeight: 5850 },
         heading: "Decomposer (ICLR 2027)",
         description: "Worked on post-compilation framework for decompiling music. Specifically in taking multi-track MIDI inputs and outputting Strudel, a JS-based music programming language. Produced higher faithfulness and frontier LLMs and higher readability than a heuristic converter"
       },

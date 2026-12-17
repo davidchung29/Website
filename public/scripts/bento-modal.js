@@ -105,8 +105,64 @@
     frame.src = src;
     frame.title = label + ' ' + kind;
     frame.referrerPolicy = 'no-referrer-when-downgrade';
+
+    // A page with a declared full height renders whole in a non-scrolling
+    // frame inside a scroller we own: the site's native scrollbar never
+    // appears (we can't restyle it across the origin boundary) and our own
+    // dot indicator works, since the scroll position is ours to read.
+    if (kind === 'page' && media && media.pageHeight) {
+      shell.classList.add('bento-doc--scroll');
+      frame.setAttribute('scrolling', 'no');
+      frame.style.height = media.pageHeight + 'px';
+      const canvas = el('div', 'bento-doc-canvas');
+      // The scaled footprint the scroller actually scrolls over (transforms
+      // don't affect layout, so the canvas supplies the real size)
+      canvas.style.width = Math.round(1100 * 0.47) + 'px';
+      canvas.style.height = Math.round(media.pageHeight * 0.47) + 'px';
+      canvas.appendChild(frame);
+      const scroller = el('div', 'bento-doc-scroll');
+      scroller.appendChild(canvas);
+      shell.appendChild(scroller);
+      return shell;
+    }
+
     shell.appendChild(frame);
     return shell;
+  }
+
+  // A small dot on the host's right edge tracks the scroller's progress in
+  // place of native scrollbars. It stretches with scroll velocity — faster
+  // flicks pull it longer — and relaxes back round when the scroll settles.
+  function attachScrollDot(host, scroller) {
+    const dot = el('div', 'bento-scroll-dot');
+    let lastTop = 0;
+    let lastTime = 0;
+    let relaxTimer = 0;
+    const update = function () {
+      const range = scroller.scrollHeight - scroller.clientHeight;
+      if (range <= 0) { dot.style.opacity = '0'; return; }
+      dot.style.opacity = '1';
+      const now = performance.now();
+      const velocity = (scroller.scrollTop - lastTop) / Math.max(1, now - lastTime);
+      lastTop = scroller.scrollTop;
+      lastTime = now;
+      const stretch = Math.min(2.4, 1 + Math.abs(velocity) * 0.1);
+      // Travel shrinks to the scrollable distance: a short document's dot
+      // drifts within a small band centred in the frame instead of sweeping
+      // the whole edge, so the motion matches how much there is to scroll
+      const track = scroller.clientHeight - 9 - 16;
+      const travel = Math.min(track, range);
+      const start = 8 + (track - travel) / 2;
+      const y = start + (scroller.scrollTop / range) * travel;
+      dot.style.transform = 'translateY(' + y + 'px) scaleY(' + stretch + ')';
+      clearTimeout(relaxTimer);
+      relaxTimer = setTimeout(function () {
+        dot.style.transform = 'translateY(' + y + 'px) scaleY(1)';
+      }, 140);
+    };
+    scroller.addEventListener('scroll', update, { passive: true });
+    host.appendChild(dot);
+    return update;
   }
 
   // Pre-rendered page images in a scroller we own. No iframe means no
@@ -276,24 +332,22 @@
       // scroll progress instead, so the reader still knows where they are.
       const scroller = el('div', 'bento-paper-scroll');
       scroller.appendChild(buildPaper(media, label));
-      const dot = el('div', 'bento-scroll-dot');
-      const updateDot = function () {
-        const range = scroller.scrollHeight - scroller.clientHeight;
-        if (range <= 0) { dot.style.opacity = '0'; return; }
-        dot.style.opacity = '1';
-        const track = scroller.clientHeight - dot.offsetHeight - 16;
-        dot.style.transform = 'translateY(' + (8 + (scroller.scrollTop / range) * track) + 'px)';
-      };
-      scroller.addEventListener('scroll', updateDot, { passive: true });
+      slide.appendChild(scroller);
+      const updateDot = attachScrollDot(slide, scroller);
       // Page images change scrollHeight as they arrive, so refresh then too
       scroller.querySelectorAll('img').forEach(function (img) {
         img.addEventListener('load', updateDot);
       });
-      slide.appendChild(scroller);
-      slide.appendChild(dot);
     } else if (media && (media.type === 'page' || media.type === 'pdf')) {
       slide.classList.add('bento-slide--doc');
-      slide.appendChild(buildFrame(media.src, label, media.type, media));
+      const doc = buildFrame(media.src, label, media.type, media);
+      slide.appendChild(doc);
+      const docScroller = doc.querySelector('.bento-doc-scroll');
+      if (docScroller) {
+        const updateDocDot = attachScrollDot(doc, docScroller);
+        const docFrame = doc.querySelector('iframe');
+        if (docFrame) docFrame.addEventListener('load', updateDocDot);
+      }
     }
     return slide;
   }
@@ -448,6 +502,31 @@
     nextBtn.disabled = index === count - 1;
   }
 
+  // Role and date joined with a comma when the pair fits the panel's width
+  // on one line; stacked on two lines (no comma) when it would wrap.
+  let subtitleParts = [];
+
+  function renderSubtitle() {
+    subtitleEl.textContent = '';
+    if (!subtitleParts.length) return;
+
+    // Try the one-line form first and keep it if nothing overflows
+    subtitleEl.style.whiteSpace = 'nowrap';
+    appendRichText(subtitleEl, subtitleParts.join(', '));
+    if (subtitleEl.scrollWidth <= subtitleEl.clientWidth) return;
+
+    subtitleEl.textContent = '';
+    subtitleEl.style.whiteSpace = 'pre-line';
+    subtitleParts.forEach(function(line, i) {
+      if (i > 0) subtitleEl.appendChild(document.createTextNode('\n'));
+      appendRichText(subtitleEl, line);
+    });
+  }
+
+  window.addEventListener('resize', function() {
+    if (!overlay.hidden) renderSubtitle();
+  });
+
   function populate(item) {
     mediaEl.innerHTML = '';
     copyEl.innerHTML = '';
@@ -456,7 +535,8 @@
     titleEl.textContent = item.dataset.modalOrg || '';
     const role = item.dataset.modalRole || '';
     const date = item.dataset.modalDate || '';
-    subtitleEl.textContent = [role, date].filter(Boolean).join(', ');
+    subtitleParts = [role, date].filter(Boolean);
+    renderSubtitle();
 
     // Author byline: linked where a profile exists, bold and unlinked where not
     authorsEl.innerHTML = '';
@@ -599,6 +679,8 @@
     lastFocused = document.activeElement;
     populate(item);
     overlay.hidden = false;
+    // The fit measurement needs real layout, which only exists once shown
+    renderSubtitle();
 
     // Force reflow so the opacity/scale transition runs from its start value
     overlay.offsetHeight;
