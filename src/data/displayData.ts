@@ -154,12 +154,13 @@ export const researchExperience = [
     authors: [
       { name: "Yewon Kim", url: "https://scholar.google.com/citations?user=JkSutBwAAAAJ&hl=en" },
       { name: "Apurva Gandhi", url: "https://scholar.google.com/citations?user=elzCF8sAAAAJ&hl=en" },
-      { name: "David Chung" },
+      // self keeps the bold subject styling while linking out
+      { name: "David Chung", url: "https://scholar.google.com/citations?hl=en&user=84tMXwIAAAAJ&view_op=list_works&gmla=AD5itAogPYo1T1njbZB2BMyhco6UPYmkE-zFw-uW76g-Zzf9exXwVrd_Y1iuUU7qM08qJhw7qgDQkUJBmo0nKcr-i1IBV-9Dlz0g3aEOpYhqWhTsztDsxXgpxDXP", self: true },
       { name: "Graham Neubig", url: "https://scholar.google.com/citations?user=wlosgkoAAAAJ&hl=en" },
       { name: "Chris Donahue", url: "https://scholar.google.com/citations?user=MgzHAPQAAAAJ&hl=en" }
     ],
     expandableLinks: [
-      { text: "Paper [Preprint]", url: "https://arxiv.org/abs/2607.01849" },
+      { text: "Paper", url: "https://arxiv.org/abs/2607.01849" },
       { text: "Website", url: "https://yewon-kim.com/decomposer/" },
       { text: "Lab", url: "https://gclef-cmu.org/" }
     ]

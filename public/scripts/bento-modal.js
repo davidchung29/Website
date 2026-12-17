@@ -556,7 +556,7 @@
       if (i > 0) authorsEl.appendChild(document.createTextNode(', '));
 
       if (author.url) {
-        const a = el('a', 'bento-author');
+        const a = el('a', 'bento-author' + (author.self ? ' bento-author--self' : ''));
         a.href = author.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
