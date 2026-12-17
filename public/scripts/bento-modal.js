@@ -230,6 +230,25 @@
     return holder;
   }
 
+  // A local, self-contained page with a fixed-size stage (an animated tile),
+  // rendered at its native size and scaled to fit the frame whole — the same
+  // treatment the LinkedIn embed gets, reused for pages we host ourselves.
+  function buildTile(media, label) {
+    const holder = el('div', 'bento-post');
+    const frame = document.createElement('iframe');
+    frame.src = media.src;
+    frame.title = label + ' demo';
+    frame.width = String(media.width || 1000);
+    frame.height = String(media.height || 1000);
+    frame.loading = 'lazy';
+    frame.setAttribute('frameborder', '0');
+    frame.setAttribute('scrolling', 'no');
+    holder.appendChild(frame);
+    holder.style.setProperty('--bento-post-w', (media.width || 1000) + 'px');
+    holder.style.setProperty('--bento-post-h', (media.height || 1000) + 'px');
+    return holder;
+  }
+
   // A plain figure: contained in the frame, on the ground the data names so
   // the tile reads as part of the image rather than letterboxing it.
   function buildImage(media, label) {
@@ -253,6 +272,10 @@
     } else if (media && media.type === 'linkedin') {
       slide.classList.add('bento-slide--post');
       slide.appendChild(buildLinkedIn(media, label));
+    } else if (media && media.type === 'frame') {
+      slide.classList.add('bento-slide--post');
+      if (media.bg) slide.style.background = media.bg;
+      slide.appendChild(buildTile(media, label));
     } else if (media && media.type === 'image') {
       slide.classList.add('bento-slide--image');
       if (media.bg) slide.style.background = media.bg;
@@ -388,6 +411,15 @@
     const label = item.dataset.modalOrg || '';
     count = views.length;
     index = 0;
+
+    // A view can name its own ground (media.bg, matching its content's
+    // background); the whole tile takes it so the inset ring matches too.
+    // Cleared otherwise, so the stylesheet's ground applies.
+    const mediaPanel = mediaEl.closest('.bento-panel--media');
+    if (mediaPanel) {
+      const bg = count && views[0].media && views[0].media.bg;
+      mediaPanel.style.background = bg || '';
+    }
 
     // The track is as wide as the view count so each slide occupies one frame
     mediaEl.style.width = (count * 100) + '%';

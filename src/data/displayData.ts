@@ -6,7 +6,7 @@ export const workExperience = [
     org: "Figma",
     logo: "/assets/logos/figma.svg",
     logoClass: "figma-logo",
-    role: "SWE Intern",
+    role: "Software Engineer Intern",
     desc: "ML/Evals for Editor and Product for Code Layers",
     date: "Summer 2026",
     companyUrl: "https://www.figma.com/blog/introducing-code-layers/",
@@ -43,18 +43,21 @@ export const workExperience = [
     org: "Amazon",
     logo: "/assets/logos/amazon.svg",
     logoClass: "",
-    role: "SWE Intern",
+    role: "Software Engineer Intern",
     desc: "Built scalable backend systems for digital payments team",
     date: "Summer 2025",
     companyUrl: "https://www.amazon.com",
     modal: true,
     modalViews: [
       {
-        // bg matches the figure's own background so the tile reads seamless
+        // Self-hosted animated tile: a fixed 1000x1000 stage, scaled to fit.
+        // bg matches the stage's own background so the whole media panel
+        // reads as one seamless surface
         media: {
-          type: "image",
-          src: "/assets/projects/matrix/matrix-ingest.png",
-          alt: "Matrix ingest architecture diagram",
+          type: "frame",
+          src: "/assets/projects/matrix/ingest-tile.html",
+          width: 1000,
+          height: 1000,
           bg: "#3D6BFF"
         },
         heading: "Matrix",
