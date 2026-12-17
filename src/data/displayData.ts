@@ -80,6 +80,34 @@ export const educationExperience = [
     desc: "B.S. in Computer Science and Information Systems",
     date: "Fall 2024 - Present",
     companyUrl: "https://www.cmu.edu/",
+    modal: true,
+    modalViews: [
+      {
+        // The tile artwork's own ground is CMU red (#C41230), so the whole
+        // panel takes the same and the art reads as one surface
+        media: { type: "image", src: "/assets/logos/cmu-tile.png", bg: "#C41230" },
+        copy: [
+          {
+            heading: "Classes",
+            description:
+              "15210 Parallel Data Structures and Algorithms\n" +
+              "15213 Computer Systems\n" +
+              "15251 Theoretical CS\n" +
+              "15150 Functional Programming\n" +
+              "15122 Imperative Programming\n" +
+              "21127 Discrete Math\n" +
+              "36218 Probability for CS\n" +
+              "-\n" +
+              "67272 Application Development\n" +
+              "67262 Database Design"
+          },
+          {
+            heading: "Activities",
+            description: "[Alpha Kappa Psi](https://cmuakpsi.squarespace.com/)"
+          }
+        ]
+      }
+    ],
     expandableLinks: []
   }
 ];
@@ -96,8 +124,10 @@ export const researchExperience = [
     modal: true,
     modalViews: [
       {
-        media: { type: "page", src: "https://yewon-kim.com/decomposer/" },
-        heading: "Decomposer",
+        // bg matches the site's own body background (#fafcfc) so the frame,
+        // its inset ring, and the page read as one seamless surface
+        media: { type: "page", src: "https://yewon-kim.com/decomposer/", bg: "#fafcfc" },
+        heading: "Decomposer (ICLR 2027)",
         description: "Worked on post-compilation framework for decompiling music. Specifically in taking multi-track MIDI inputs and outputting Strudel, a JS-based music programming language. Produced higher faithfulness and frontier LLMs and higher readability than a heuristic converter"
       },
       {
@@ -106,8 +136,7 @@ export const researchExperience = [
         media: {
           type: "paper",
           pages: 14,
-          path: "/assets/papers/decomposer/page-",
-          href: "https://arxiv.org/pdf/2607.01849"
+          path: "/assets/papers/decomposer/page-"
         }
         // No heading or description: both views are the same project, so the
         // copy panel shows one block covering the site and the paper alike.
@@ -135,6 +164,18 @@ export const researchExperience = [
     desc: "Developing Multimodal VLMs for Resuscitation in ICUs",
     date: "Spring 2026",
     companyUrl: "https://www.upmc.com/",
+    modal: true,
+    modalViews: [
+      {
+        media: {
+          type: "paper",
+          pages: 1,
+          path: "/assets/papers/cpr-safar/page-"
+        },
+        heading: "CPR Sandbox",
+        description: "Building a multi-cam VLM pipeline scoring CPR quality from 3 GoPros, applying pose estimation and SAM 3D to reconstruct hand placement and compression form in 3D. Supported by Meta's [Project Aria](https://www.projectaria.com/) research platform and presented at the 2026 Safar Symposium."
+      }
+    ],
     expandableLinks: [
       { text: "Abstract [Presented @ Safar Symposium]", url: "https://www.safar.pitt.edu/wp-content/uploads/2026/04/2026-TRD-ABSTRACT-BOOKLET-final-v2.pdf" }
     ]
@@ -193,10 +234,10 @@ export const projectsDisplay = [
   {
     name: "VLM Sandbox",
     awards: "Safar Resuscitation Symposium",
-    desc: "Multi-view VLM pipeline scoring CPR quality from GoPro using pose tracking, SAM 3D-Body, and VLM coaching",
+    desc: "Multi-view VLM pipeline scoring CPR quality from 3 GoPros using pose tracking and SAM 3D",
     date: "Spring 2026",
     thumbnail: "/assets/projects/vlm-sandbox/demo.gif",
-    oneliner: "Multi-view VLM pipeline scoring CPR quality from GoPro using pose tracking, SAM 3D-Body, and VLM coaching",
+    oneliner: "Multi-view VLM pipeline scoring CPR quality from 3 GoPros using pose tracking and SAM 3D",
     githubUrl: "",
     demoUrl: "",
     projectKey: "vlm-sandbox"

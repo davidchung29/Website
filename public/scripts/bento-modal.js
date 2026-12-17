@@ -128,15 +128,6 @@
       shell.appendChild(img);
     }
 
-    if (media.href) {
-      const link = el('a', 'bento-paper-link');
-      link.href = media.href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.innerHTML = '<span>Open on arXiv</span>' + EXTERNAL_ICON;
-      shell.appendChild(link);
-    }
-
     return shell;
   }
 
@@ -279,7 +270,27 @@
       slide.appendChild(buildImage(media, label));
     } else if (media && media.type === 'paper') {
       slide.classList.add('bento-slide--paper');
-      slide.appendChild(buildPaper(media, label));
+      // A lone page (an abstract) gets slimmer gutters so it reads larger
+      if (media.pages === 1) slide.classList.add('bento-slide--paper-single');
+      // Native scrollbars are hidden; a small dot on the right edge tracks
+      // scroll progress instead, so the reader still knows where they are.
+      const scroller = el('div', 'bento-paper-scroll');
+      scroller.appendChild(buildPaper(media, label));
+      const dot = el('div', 'bento-scroll-dot');
+      const updateDot = function () {
+        const range = scroller.scrollHeight - scroller.clientHeight;
+        if (range <= 0) { dot.style.opacity = '0'; return; }
+        dot.style.opacity = '1';
+        const track = scroller.clientHeight - dot.offsetHeight - 16;
+        dot.style.transform = 'translateY(' + (8 + (scroller.scrollTop / range) * track) + 'px)';
+      };
+      scroller.addEventListener('scroll', updateDot, { passive: true });
+      // Page images change scrollHeight as they arrive, so refresh then too
+      scroller.querySelectorAll('img').forEach(function (img) {
+        img.addEventListener('load', updateDot);
+      });
+      slide.appendChild(scroller);
+      slide.appendChild(dot);
     } else if (media && (media.type === 'page' || media.type === 'pdf')) {
       slide.classList.add('bento-slide--doc');
       slide.appendChild(buildFrame(media.src, label, media.type, media));
@@ -289,6 +300,25 @@
 
   // One project block in the right-hand list. Every project is rendered at once
   // so the panel never scrolls; only the heading underline tracks the media.
+  // Descriptions may carry markdown-style [text](url) links; everything else
+  // stays plain text (no HTML injection path from the data).
+  function appendRichText(node, text) {
+    const pattern = /\[([^\]]+)\]\(([^)]+)\)/g;
+    let last = 0;
+    let match;
+    while ((match = pattern.exec(text))) {
+      if (match.index > last) node.appendChild(document.createTextNode(text.slice(last, match.index)));
+      const link = document.createElement('a');
+      link.href = match[2];
+      link.textContent = match[1];
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      node.appendChild(link);
+      last = match.index + match[0].length;
+    }
+    if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+  }
+
   function buildCopy(view) {
     const project = el('div', 'bento-project');
 
@@ -298,7 +328,7 @@
 
     if (view.description) {
       const desc = el('p', 'bento-project-desc');
-      desc.textContent = view.description;
+      appendRichText(desc, view.description);
       project.appendChild(desc);
     }
 
@@ -500,7 +530,7 @@
     // so it reuses that block rather than repeating it.
     copyIndexes = [];
     views.forEach(function(view, i) {
-      if (view.heading || view.description) copyIndexes.push(i);
+      if ((view.copy && view.copy.length) || view.heading || view.description) copyIndexes.push(i);
     });
     // When every slide shares one block, that block describes the whole modal
     // and is not a selector: no highlight, no click target.
@@ -509,15 +539,20 @@
     views.forEach(function(view, i) {
       mediaEl.appendChild(buildMedia(view.media, label));
 
-      if (view.heading || view.description) {
-        const copy = buildCopy(view);
+      // A view may carry several copy blocks (view.copy), e.g. Classes and
+      // Activities under one slide; a bare heading/description is one block.
+      const blocks = (view.copy && view.copy.length)
+        ? view.copy
+        : ((view.heading || view.description) ? [view] : []);
+      blocks.forEach(function(block) {
+        const copy = buildCopy(block);
         if (copyIsSelector) {
           // Clicking a project jumps the media straight to it
           copy.classList.add('is-selectable');
           copy.addEventListener('click', function() { goTo(i); });
         }
         copyEl.appendChild(copy);
-      }
+      });
 
       // Each dot targets its own view rather than just advancing, so the
       // indicator doubles as a control — matching the arrows either side.

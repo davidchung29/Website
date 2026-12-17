@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Link hotspots extracted from the PDF's link annotations (percent coords,
+// top-left origin). Regenerate when the resume PDF changes:
+// a pypdf script reading page.get("/Annots") rects against the mediabox.
+const links = [
+  { href: "mailto:dichung@andrew.cmu.edu", l: 43.759, t: 7.453, w: 18.644, h: 1.691 },
+  { href: "https://www.linkedin.com/in/david-chung-00b04a199/", l: 63.614, t: 7.453, w: 6.634, h: 1.691 },
+  { href: "https://github.com/davidchung29", l: 71.46, t: 7.453, w: 5.718, h: 1.691 },
+  { href: "https://figma.com/", l: 7.484, t: 19.198, w: 5.915, h: 1.969 },
+  { href: "https://www.figma.com/blog/code-on-the-figma-canvas/", l: 32.229, t: 24.492, w: 9.134, h: 1.621 },
+  { href: "https://gclef-cmu.org/", l: 7.484, t: 27.866, w: 29.649, h: 1.969 },
+  { href: "https://arxiv.org/abs/2607.01849", l: 19.297, t: 31.534, w: 8.953, h: 1.621 },
+  { href: "https://chrisdonahue.com/", l: 67.201, t: 31.534, w: 10.943, h: 1.621 },
+  { href: "https://yewon-kim.com/", l: 81.527, t: 31.534, w: 8.601, h: 1.621 },
+  { href: "https://www.amazon.com/", l: 7.484, t: 36.533, w: 7.655, h: 1.962 },
+  { href: "https://www.upmc.com/", l: 7.484, t: 45.194, w: 36.817, h: 1.968 },
+  { href: "https://www.pediatrics.pitt.edu/people/christopher-m-horvat-md-mha", l: 84.994, t: 48.863, w: 8.271, h: 1.377 },
+  { href: "https://www.projectaria.com/", l: 26.884, t: 50.488, w: 9.22, h: 1.621 },
+  { href: "https://www.safar.pitt.edu/wp-content/uploads/2026/04/2026-TRD-ABSTRACT-BOOKLET-final-v2.pdf", l: 20.893, t: 52.113, w: 16.573, h: 1.621 },
+  { href: "https://valuemate.ai/", l: 7.484, t: 53.862, w: 19.619, h: 2.045 },
+  { href: "https://devpost.com/software/haven-536r1q", l: 7.484, t: 67.441, w: 5.483, h: 1.962 },
+  { href: "https://www.calhacks.io/", l: 81.125, t: 69.322, w: 10.78, h: 1.509 },
+  { href: "https://devpost.com/software/healthier-w0baus", l: 7.484, t: 73.015, w: 7.996, h: 1.962 },
+  { href: "https://www.nexhacks.com/", l: 24.189, t: 74.966, w: 11.142, h: 1.377 },
+  { href: "https://www.felicis.com/", l: 7.484, t: 83.29, w: 13.272, h: 1.962 },
+  { href: "https://devpost.com/software/yumi", l: 7.484, t: 85.116, w: 4.705, h: 1.962 },
+  { href: "https://hackharvard.io/", l: 37.996, t: 85.116, w: 13.493, h: 1.962 },
+  { href: "https://yummy-ideas-956789.framer.app/", l: 7.484, t: 86.942, w: 6.887, h: 1.962 },
+  { href: "https://www.acmatcmu.com/hackcmu2025/", l: 38.335, t: 86.942, w: 11.585, h: 1.962 }
+];
+---
+
+<BaseLayout title="David Chung - Resume" activePage="resume">
+  <div class="resume-sheet">
+    <div class="resume-page">
+      <img
+        src="/assets/resume/David-Chung.png"
+        alt="David Chung's resume"
+        width="1700"
+        height="2200"
+      />
+      {links.map((link) => (
+        <a
+          class="resume-hotspot"
+          href={link.href}
+          target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+          rel={link.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+          aria-label={link.href}
+          style={`left:${link.l}%;top:${link.t}%;width:${link.w}%;height:${link.h}%`}
+        ></a>
+      ))}
+    </div>
+  </div>
+
+  <a
+    slot="footer-right"
+    class="resume-download"
+    href="/David-Chung.pdf"
+    download="David-Chung.pdf"
+    aria-label="Download resume"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="7 10 12 15 17 10"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3"></line>
+    </svg>
+    <span>Download</span>
+  </a>
+</BaseLayout>
+
+<style>
+  .resume-sheet {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Shrinkwraps the image so the percent-positioned hotspots line up with
+     the sheet at any rendered size */
+  .resume-page {
+    position: relative;
+  }
+
+  /* The sheet is a pre-rendered image on the page's own ground — no viewer
+     chrome, so on the white theme it reads as part of the page. Sized to fit
+     inside the viewport with the header and footer, so nothing scrolls. */
+  .resume-page img {
+    display: block;
+    /* Both axes are caps, never fixed, so the sheet scales to whichever runs
+       out first and keeps its aspect ratio at any window size */
+    max-height: calc(100vh - 250px);
+    max-width: 100%;
+    width: auto;
+    height: auto;
+  }
+
+  /* Invisible click targets matching the PDF's own link annotations */
+  .resume-hotspot {
+    position: absolute;
+    border-radius: 2px;
+  }
+
+  .resume-hotspot:hover {
+    background: rgba(61, 107, 255, 0.08);
+  }
+
+  .resume-download {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .resume-download:hover {
+    color: var(--accent);
+  }
+</style>

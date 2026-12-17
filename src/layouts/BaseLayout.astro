@@ -1,7 +1,7 @@
 ---
 export interface Props {
   title: string;
-  activePage?: 'experience' | 'projects';
+  activePage?: 'experience' | 'projects' | 'resume';
 }
 
 const { title, activePage } = Astro.props;
@@ -61,7 +61,7 @@ const desktopOnly = activePage === 'projects'
         <nav class="nav-buttons">
           <a href="/experience" class:list={["nav-button", { active: activePage === 'experience' }]}>experience</a>
           <a href="/projects" class:list={["nav-button", { active: activePage === 'projects' }]}>projects</a>
-          <a href="/David-Chung.pdf" download="David-Chung.pdf" class="nav-button">resume</a>
+          <a href="/resume" class:list={["nav-button", { active: activePage === 'resume' }]}>resume</a>
         </nav>
       </div>
 
@@ -112,6 +112,8 @@ const desktopOnly = activePage === 'projects'
             </svg>
           </button>
         </div>
+        <!-- Page-specific control sharing the socials' line, pushed right -->
+        <slot name="footer-right" />
       </div>
     </div>
 

@@ -1618,22 +1618,44 @@ body {
    reader hits the top or bottom of the stack. Inset on the white ground so the
    pages read as a document floating on the tile rather than filling it. */
 .bento-slide--paper {
-  /* The viewport supplies the tile inset now, so this only needs the gutter
-     that keeps the page from touching the scrollbar. */
-  padding: 10px 48px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  position: relative;
+  overflow: hidden;
   background: #fff;
-  justify-content: flex-start;
 }
 
-.bento-slide--paper::-webkit-scrollbar {
-  width: 8px;
+/* The scroll container: native scrollbars are hidden on every engine; the
+   .bento-scroll-dot indicator takes their place */
+.bento-paper-scroll {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* The viewport supplies the tile inset now, so this only needs the gutter
+     that keeps the page from touching the frame edge. */
+  padding: 10px 48px;
 }
 
-.bento-slide--paper::-webkit-scrollbar-thumb {
-  background: rgba(120, 120, 128, 0.35);
-  border-radius: 999px;
+.bento-paper-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* A single-page paper (an abstract) drops most of the gutter so the one
+   sheet reads as large as the frame allows */
+.bento-slide--paper-single .bento-paper-scroll {
+  padding: 10px 14px;
+}
+
+/* Scroll progress indicator: a small dot riding the right edge */
+.bento-scroll-dot {
+  position: absolute;
+  top: 0;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(60, 60, 67, 0.4);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 .bento-paper {
@@ -1650,25 +1672,6 @@ body {
   border-radius: 6px;
   background: #fff;
   /* No shadow or border: the pages blend into the white tile seamlessly */
-}
-
-.bento-paper-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 4px auto 8px;
-  padding: 9px 16px;
-  border-radius: 10px;
-  font-size: 14px;
-  color: var(--text-primary);
-  text-decoration: none;
-  background: var(--bento-ground);
-  transition: opacity 0.2s ease;
-}
-
-.bento-paper-link:hover {
-  opacity: 0.75;
 }
 
 /* A framed page sits inset on the white ground, scaled down so more fits.
@@ -1929,8 +1932,21 @@ body {
   line-height: 1.6;
   color: var(--text-secondary);
   margin: 0;
+  /* Descriptions may carry explicit line breaks (e.g. one class per line) */
+  white-space: pre-line;
   /* The project column already caps the measure; a second cap here would just
      narrow the text inside its own block and break the shared left edge. */
+}
+
+.bento-project-desc a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bento-project-desc a:hover {
+  color: var(--accent);
 }
 
 /* Hold the same measure as the header so both read off one left edge. The 46ch
