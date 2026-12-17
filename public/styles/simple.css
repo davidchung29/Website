@@ -1501,6 +1501,30 @@ body {
   padding-bottom: 12px;
 }
 
+/* Covers the media tile while its embeds fetch, holding the startup screen's
+   bar. On the modal's own tile ground, the bar's theme colors read correctly
+   in both themes; the cover then fades out to reveal the loaded media. */
+.bento-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bento-tile);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.bento-loading.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bento-loading .loading-bar-container {
+  width: min(300px, 70%);
+}
+
 /* Document and post modals (the paper, the project site, the LinkedIn embed)
    sit on a white ground: their content is white cards, so the tile reads as
    paper rather than letterboxing. The controls flip dark to stay visible. */

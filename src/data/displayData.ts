@@ -67,9 +67,7 @@ export const workExperience = [
         description: "Built an OpenSearch data warehouse and zero-ETL ingestion pipelines for the Digital Payments team. All payment logs are now stored there. Ramped to 100% in prod across 3 regions and cut query times by 14x."
       }
     ],
-    expandableLinks: [
-      { text: "View Amazon", url: "https://www.amazon.com" }
-    ]
+    expandableLinks: []
   }
 ];
 

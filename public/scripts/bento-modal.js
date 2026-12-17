@@ -104,7 +104,6 @@
     const frame = document.createElement('iframe');
     frame.src = src;
     frame.title = label + ' ' + kind;
-    frame.loading = 'lazy';
     frame.referrerPolicy = 'no-referrer-when-downgrade';
     shell.appendChild(frame);
     return shell;
@@ -214,7 +213,6 @@
     frame.title = label + ' post';
     frame.width = String(media.width || 504);
     frame.height = String(media.height || 627);
-    frame.loading = 'lazy';
     frame.allowFullscreen = true;
     frame.setAttribute('frameborder', '0');
     // The height is tuned so the card's bottom border lands on the frame edge,
@@ -240,7 +238,6 @@
     frame.title = label + ' demo';
     frame.width = String(media.width || 1000);
     frame.height = String(media.height || 1000);
-    frame.loading = 'lazy';
     frame.setAttribute('frameborder', '0');
     frame.setAttribute('scrolling', 'no');
     holder.appendChild(frame);
@@ -311,6 +308,71 @@
   // Per-view tile grounds, aligned with the views; '' falls back to the
   // stylesheet's ground for that modal.
   let panelBgs = [];
+
+  // Reopening must orphan the previous open's loader callbacks and bar timer
+  let loadEpoch = 0;
+  let loaderTick = null;
+
+  // The startup screen's bar, over the media tile until its embeds fetch.
+  // Lazy-loading is off for the modal's iframes (built only on open), so
+  // everything fetches at once and one bar can speak for all of it.
+  function buildLoader() {
+    const mediaPanel = mediaEl.closest('.bento-panel--media');
+    if (!mediaPanel) return;
+
+    const old = mediaPanel.querySelector('.bento-loading');
+    if (old) old.remove();
+    if (loaderTick) clearInterval(loaderTick);
+
+    const loader = el('div', 'bento-loading');
+    const track = el('div', 'loading-bar-container');
+    const bar = el('div', 'loading-bar');
+    track.appendChild(bar);
+    loader.appendChild(track);
+    mediaPanel.appendChild(loader);
+
+    const epoch = ++loadEpoch;
+    const start = performance.now();
+
+    // Trickles toward 90% on a fixed timeline, like the startup bar; the
+    // final 10% is reserved for the actual ready signal.
+    loaderTick = setInterval(function() {
+      const progress = Math.min((performance.now() - start) / 2000, 0.9);
+      bar.style.width = (progress * 100) + '%';
+    }, 16);
+
+    const waits = [];
+    mediaEl.querySelectorAll('iframe').forEach(function(frame) {
+      waits.push(new Promise(function(resolve) {
+        frame.addEventListener('load', resolve, { once: true });
+        frame.addEventListener('error', resolve, { once: true });
+      }));
+    });
+    // Plain figures, and the paper's first page (the rest stream in on scroll)
+    mediaEl
+      .querySelectorAll('.bento-image img, .bento-paper-page:first-child')
+      .forEach(function(img) {
+        if (img.complete) return;
+        waits.push(new Promise(function(resolve) {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        }));
+      });
+
+    // A slow or blocked embed must never trap the modal behind the bar
+    const bail = new Promise(function(resolve) { setTimeout(resolve, 4000); });
+
+    Promise.race([Promise.all(waits), bail]).then(function() {
+      clearInterval(loaderTick);
+      if (epoch !== loadEpoch) return;
+      bar.style.width = '100%';
+      // Long enough for the filled bar to register before the fade
+      setTimeout(function() {
+        if (epoch !== loadEpoch) return;
+        loader.classList.add('hidden');
+      }, 250);
+    });
+  }
 
   function show(next) {
     if (next < 0 || next >= count || next === index) return;
@@ -473,6 +535,7 @@
     // A single-view modal has nothing to page, so the whole bar goes away and
     // the media reclaims that height.
     controlsEl.hidden = count < 2;
+    buildLoader();
     render();
     // Next frame, once the reset transform has landed, restore the transition
     requestAnimationFrame(function() {
