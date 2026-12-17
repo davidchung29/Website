@@ -138,10 +138,15 @@
     let lastTop = 0;
     let lastTime = 0;
     let relaxTimer = 0;
+    let hideTimer = 0;
     const update = function () {
       const range = scroller.scrollHeight - scroller.clientHeight;
       if (range <= 0) { dot.style.opacity = '0'; return; }
       dot.style.opacity = '1';
+      // Fades away once the scroll has been still for a moment, the way
+      // overlay scrollbars do; the next scroll brings it straight back
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () { dot.style.opacity = '0'; }, 1000);
       const now = performance.now();
       const velocity = (scroller.scrollTop - lastTop) / Math.max(1, now - lastTime);
       lastTop = scroller.scrollTop;

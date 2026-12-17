@@ -92,18 +92,20 @@ export const educationExperience = [
         copy: [
           {
             heading: "Classes",
+            // SCS courses link to their own homepages; the rest to the
+            // university course catalog entry
             description:
-              "15210 Parallel Data Structures and Algorithms\n" +
-              "15213 Computer Systems\n" +
-              "15251 Theoretical CS\n" +
-              "15150 Functional Programming\n" +
-              "15122 Imperative Programming\n" +
-              "10301 Machine Learning\n" +
-              "21127 Discrete Math\n" +
-              "36218 Probability for CS\n" +
+              "[15210 Parallel Data Structures and Algorithms](https://www.cs.cmu.edu/~15210/)\n" +
+              "[15213 Computer Systems](https://www.cs.cmu.edu/~213/)\n" +
+              "[15251 Theoretical CS](https://www.cs.cmu.edu/~15251/)\n" +
+              "[15150 Functional Programming](https://www.cs.cmu.edu/~15150/)\n" +
+              "[15122 Imperative Programming](https://www.cs.cmu.edu/~15122/)\n" +
+              "[10301 Machine Learning](https://coursecatalog.web.cmu.edu/search/?P=10-301)\n" +
+              "[21127 Discrete Math](https://coursecatalog.web.cmu.edu/search/?P=21-127)\n" +
+              "[36218 Probability for CS](https://coursecatalog.web.cmu.edu/search/?P=36-218)\n" +
               "-\n" +
-              "67272 Application Development\n" +
-              "67262 Database Design"
+              "[67272 Application Development](https://coursecatalog.web.cmu.edu/search/?P=67-272)\n" +
+              "[67262 Database Design](https://coursecatalog.web.cmu.edu/search/?P=67-262)"
           },
           {
             heading: "Activities",
