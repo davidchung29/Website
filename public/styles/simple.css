@@ -1493,6 +1493,25 @@ body {
   padding-bottom: 12px;
 }
 
+/* Document and post modals (the paper, the project site, the LinkedIn embed)
+   sit on a white ground: their content is white cards, so the tile reads as
+   paper rather than letterboxing. The controls flip dark to stay visible. */
+.bento-panel--media:has(.bento-slide--post, .bento-slide--paper, .bento-slide--doc) {
+  background: #fff;
+}
+
+.bento-panel--media:has(.bento-slide--post, .bento-slide--paper, .bento-slide--doc) .bento-arrow {
+  color: #1d1d1f;
+}
+
+.bento-panel--media:has(.bento-slide--post, .bento-slide--paper, .bento-slide--doc) .bento-arrow:focus-visible {
+  outline-color: #1d1d1f;
+}
+
+.bento-panel--media:has(.bento-slide--post, .bento-slide--paper, .bento-slide--doc) .bento-dot {
+  background: #1d1d1f;
+}
+
 /* Slides fill the track rather than sizing to content: flex items are
    equal-height by default, so a tall tweet would otherwise set the height for
    the video slide too. Each scrolls within the frame instead. */
@@ -1564,15 +1583,15 @@ body {
 }
 
 /* Paper pages: ours, so they scroll natively. Paging only takes over once the
-   reader hits the top or bottom of the stack. Inset on black so the pages read
-   as a document floating on the tile rather than filling it. */
+   reader hits the top or bottom of the stack. Inset on the white ground so the
+   pages read as a document floating on the tile rather than filling it. */
 .bento-slide--paper {
   /* The viewport supplies the tile inset now, so this only needs the gutter
      that keeps the page from touching the scrollbar. */
   padding: 10px 48px;
   overflow-y: auto;
   scrollbar-width: thin;
-  background: #000;
+  background: #fff;
   justify-content: flex-start;
 }
 
@@ -1598,9 +1617,7 @@ body {
   display: block;
   border-radius: 6px;
   background: #fff;
-  /* Lifts off the black ground the way the video and site tiles do */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4),
-              0 12px 32px rgba(0, 0, 0, 0.5);
+  /* No shadow or border: the pages blend into the white tile seamlessly */
 }
 
 .bento-paper-link {
@@ -1622,11 +1639,13 @@ body {
   opacity: 0.75;
 }
 
-/* A framed page sits inset on black, scaled down so more of the layout fits. */
+/* A framed page sits inset on the white ground, scaled down so more fits.
+   The ground matches the embedded site's own body background
+   (yewon-kim.com/decomposer uses #fafcfc), so the frame has no visible edge. */
 .bento-slide--doc {
   /* Matches the paper slide's gutter so both documents sit on one rhythm */
   padding: 10px 24px;
-  background: #000;
+  background: #fafcfc;
 }
 
 .bento-doc {
@@ -1635,9 +1654,8 @@ body {
   height: 100%;
   overflow: hidden;
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35),
-              0 16px 40px rgba(0, 0, 0, 0.45);
+  background: #fafcfc;
+  /* No shadow or border: the framed site blends into the tile */
 }
 
 /* Render at a 1100px desktop viewport, then scale it to fit the tile. The site
@@ -1739,6 +1757,32 @@ body {
   border-radius: 10px;
   transform: scale(var(--bento-post-fit));
   transform-origin: 0 0;
+  /* LinkedIn paints a 1px grey border inside its own frame, out of CSS reach;
+     clipping just inside it lets the white card blend into the white tile. */
+  clip-path: inset(2px round 10px);
+}
+
+/* A still figure, contained whole. The slide's ground is set from the data to
+   the image's own background color, so the tile reads as one surface. */
+.bento-slide--image {
+  overflow: hidden;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+}
+
+.bento-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bento-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {

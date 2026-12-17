@@ -217,6 +217,9 @@
     frame.loading = 'lazy';
     frame.allowFullscreen = true;
     frame.setAttribute('frameborder', '0');
+    // The height is tuned so the card's bottom border lands on the frame edge,
+    // where the clip crops it; a stray scrollbar would reintroduce an edge.
+    frame.setAttribute('scrolling', 'no');
     holder.appendChild(frame);
 
     // The embed's own dimensions drive the fit, so CSS can size it without
@@ -224,6 +227,19 @@
     holder.style.setProperty('--bento-post-w', (media.width || 504) + 'px');
     holder.style.setProperty('--bento-post-h', (media.height || 627) + 'px');
 
+    return holder;
+  }
+
+  // A plain figure: contained in the frame, on the ground the data names so
+  // the tile reads as part of the image rather than letterboxing it.
+  function buildImage(media, label) {
+    const holder = el('div', 'bento-image');
+    const img = document.createElement('img');
+    img.src = media.src;
+    img.alt = media.alt || label;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    holder.appendChild(img);
     return holder;
   }
 
@@ -237,6 +253,10 @@
     } else if (media && media.type === 'linkedin') {
       slide.classList.add('bento-slide--post');
       slide.appendChild(buildLinkedIn(media, label));
+    } else if (media && media.type === 'image') {
+      slide.classList.add('bento-slide--image');
+      if (media.bg) slide.style.background = media.bg;
+      slide.appendChild(buildImage(media, label));
     } else if (media && media.type === 'paper') {
       slide.classList.add('bento-slide--paper');
       slide.appendChild(buildPaper(media, label));

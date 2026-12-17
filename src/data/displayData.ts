@@ -47,6 +47,20 @@ export const workExperience = [
     desc: "Built scalable backend systems for digital payments team",
     date: "Summer 2025",
     companyUrl: "https://www.amazon.com",
+    modal: true,
+    modalViews: [
+      {
+        // bg matches the figure's own background so the tile reads seamless
+        media: {
+          type: "image",
+          src: "/assets/projects/matrix/matrix-ingest.png",
+          alt: "Matrix ingest architecture diagram",
+          bg: "#3D6BFF"
+        },
+        heading: "Matrix",
+        description: "Added an OpenSearch data warehouse to the Digital Payments team — all payment logs are now stored there. Ramped to 100% in prod across 3 regions and cut query times by 14x."
+      }
+    ],
     expandableLinks: [
       { text: "View Amazon", url: "https://www.amazon.com" }
     ]
@@ -147,12 +161,15 @@ export const otherExperience = [
     modal: true,
     modalViews: [
       {
-        // LinkedIn's embed is a fixed-size iframe, scaled to fit the tile
+        // LinkedIn's embed is a fixed-size iframe, scaled to fit the tile.
+        // Height matches the card's measured content height (not LinkedIn's
+        // suggested 627): the card's grey bottom border then lands on the
+        // frame edge, where the clip crops it along with the side borders.
         media: {
           type: "linkedin",
           src: "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7416524531491713042?collapsed=1",
           width: 504,
-          height: 627
+          height: 606
         },
         heading: "VC Fellows 2026",
         description: "1 of 13 fellows selected. Worked alongside partners to source and support early-stage founders."
