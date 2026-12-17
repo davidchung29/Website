@@ -136,7 +136,7 @@ export const researchExperience = [
         // (measured headless), so the whole page scrolls inside our wrapper
         media: { type: "page", src: "https://yewon-kim.com/decomposer/", bg: "#fafcfc", pageHeight: 5850 },
         heading: "Decomposer (ICLR 2027)",
-        description: "Worked on post-compilation framework for decompiling music. Specifically in taking multi-track MIDI inputs and outputting Strudel, a JS-based music programming language. Produced higher faithfulness and frontier LLMs and higher readability than a heuristic converter"
+        description: "Worked on post-compilation framework for decompiling music. Specifically in taking multi-track MIDI inputs and outputting Strudel, a JS-based music programming language. Produced higher faithfulness and readability than frontier LLMs"
       },
       {
         // Self-hosted page images rather than a framed PDF: the pages are ours,
